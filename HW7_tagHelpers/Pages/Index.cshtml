@@ -1,0 +1,94 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+
+<h2>Добавить транспортное средство</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<form method="post">
+    <div class="mb-3">
+        <label asp-for="Transport.Name" class="form-label"></label>
+        <input asp-for="Transport.Name" class="form-control" />
+        <span asp-validation-for="Transport.Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Transport.Price" class="form-label"></label>
+        <input asp-for="Transport.Price" type="number"  min="1" class="form-control" />
+        <span asp-validation-for="Transport.Price" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Transport.Description" class="form-label"></label>
+        <textarea asp-for="Transport.Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Transport.Description" class="text-danger"></span>
+    </div>
+
+    <!-- Radio buttons для типа транспорта -->
+    <div class="mb-3">
+        <label class="form-label">Тип транспорта</label><br />
+        @foreach (var type in Model.TransportTypes)
+        {
+            <div class="form-check form-check-inline">
+                <input type="radio"
+                       asp-for="Transport.TypeId"
+                       class="form-check-input"
+                       value="@type.Key"
+                       id="type_@type.Key" />
+                <label class="form-check-label" for="type_@type.Key">@type.Value</label>
+            </div>
+        }
+        <span asp-validation-for="Transport.TypeId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Transport.BrandId" class="form-label">Бренд</label>
+        <select asp-for="Transport.BrandId" asp-items="Model.Brands" class="form-select">
+            <option value="">-- Выберите --</option>
+        </select>
+        <span asp-validation-for="Transport.BrandId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Transport.EngineCapacity" class="form-label"></label>
+        <input asp-for="Transport.EngineCapacity" type="range" min="0" max="5000" step="100" class="form-range capacity-slider" oninput="updateMeter(this)" />
+        <meter min="0" max="5000" value="@Model.Transport.EngineCapacity" class="capacity-meter"></meter>
+        <div>Объем двигателя: <span id="engine-capacity-value">@Model.Transport.EngineCapacity</span> см³</div>
+        <span asp-validation-for="Transport.EngineCapacity" class="text-danger"></span>
+    </div>
+
+    <script>
+            document.addEventListener("DOMContentLoaded", function() {
+            updateMeter(document.querySelector('.capacity-slider'));
+        });
+
+        // Функция обновления значения метра и отображаемого объема двигателя
+        function updateMeter(slider) {
+            let meter = document.querySelector('.capacity-meter');
+            let displayElement = document.getElementById('engine-capacity-value');
+
+            meter.value = slider.value;
+            displayElement.textContent = slider.value;
+        }
+    </script>
+
+
+    <div class="mb-3 form-check">
+        <input asp-for="Transport.IsAvailable" class="form-check-input" type="checkbox" />
+        <label asp-for="Transport.IsAvailable" class="form-check-label"></label>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
